@@ -77,6 +77,7 @@ html{scroll-behavior:smooth;scroll-padding-top:60px}[hidden]{display:none!import
 .hero2 #stores{margin-top:10px}.hero2 #stores .cta{margin:6px 0 0}
 .padd summary{color:#fff;font-size:13px;cursor:pointer;padding:6px 2px}.padd[open] summary{margin-bottom:4px}
 .chrow{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;-webkit-overflow-scrolling:touch}.chip{flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:4px 11px 4px 5px;border-radius:20px;background:var(--card);border:1px solid var(--bd);font-size:13px;cursor:pointer;min-height:40px;white-space:nowrap}.chip small{opacity:.65}.chip.on{background:#06a94d;color:#fff;border-color:#06a94d}.ci{width:28px;height:28px;object-fit:contain;display:inline-flex;align-items:center;justify-content:center;font-size:20px}#chsel{margin:2px 0 4px}
+.friends{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}.fr{display:block;width:100%;max-width:300px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:8px;text-align:center;text-decoration:none;color:var(--tx)}.fr:hover,.fr:focus-visible{border-color:var(--ac)}.fr img{display:block;width:100%;height:auto;border-radius:10px;margin:0 auto 6px;background:var(--ac2)}.fr b{display:block;font-size:13px;color:var(--ac)}.fr span{display:block;font-size:12px;color:var(--sub);line-height:1.5}
 footer{text-align:center;color:var(--sub);font-size:12px;margin:30px 0 10px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
@@ -111,6 +112,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;margin:30px 0 10px}
 <div class="skip"><a href="#gsec" onclick="track('cta','skip_map')">↑ 作品一覧へ</a></div>
 <div class="mapwrap" id="mw" tabindex="0"><p class="sub">街を読み込み中…</p></div>
 <div class="skip"><a href="#gsec" onclick="track('cta','skip_map2')">↑ 作品一覧へもどる</a></div>
+<section id="friendsec" hidden><h2>🔗 相互リンク</h2><div class="friends" id="friends"></div></section>
 <footer id="ft"></footer>
 <button class="backmap" id="bkm" onclick="backTown(this)">🗺 街にもどる</button>
 </main>
@@ -163,6 +165,9 @@ document.title=SI.title||document.title;$("ttl").textContent=SI.title||"黒甜�
 const nt={s:0,e:0,t:0};W.forEach(w=>nt[w.y]++);
 $("stats").innerHTML=`<div><b>${W.length}</b>作品</div><div><b>${CH.length}</b>キャラ</div><div><b>${nt.s}</b>スタンプ</div><div><b>${nt.e}</b>絵文字</div>${nt.t?`<div><b>${nt.t}</b>着せかえ</div>`:""}`;
 $("links").innerHTML=(SI.links||[]).filter(l=>l.url).map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener" data-t="${esc(l.label)}" onclick="track('profile_link',this.dataset.t)">${esc(l.label)}</a>`).join("");
+/* ---- 相互リンク：site.js の friends があればそれを使い、なければ下の1件を出します（friends:[] なら出しません） ---- */
+const FR=(Array.isArray(SI.friends)?SI.friends:[{url:"https://line-stamp-creators-search.shigi1988a.chatgpt.site/in?site=https%3A%2F%2Fkokuten5910.github.io%2Flinetown%2F",img:"banner-creator-search.png",label:"LINEスタンプクリエイターサーチ",text:"お気に入りの作り手を探せる検索サイト"}]).filter(f=>f&&(f.url||f.href));
+if(FR.length){$("friendsec").hidden=false;$("friends").innerHTML=FR.map(f=>{const u=f.url||f.href,im=f.img||f.banner||f.image,lb=f.label||f.name||f.title||"相互リンク",tx=f.text||f.desc||"";return `<a class="fr" href="${esc(u)}" target="_blank" rel="noopener" data-t="${esc(lb)}" onclick="track('profile_link',this.dataset.t)">${im?`<img src="${esc(im)}" alt="${esc(lb)}のバナー" width="597" height="200" loading="lazy" onerror="this.style.display='none'">`:""}<b>${esc(lb)} ↗</b>${tx?`<span>${esc(tx)}</span>`:""}</a>`}).join("")}
 $("pimg").src=BI.t5;$("pn").textContent=(SI.author||"")+(SI.reading?"（"+SI.reading+"）":"");$("pt").textContent=SI.profile||"";
 $("pc").innerHTML="主なキャラクター："+CH.filter(([n])=>n!=="その他").slice(0,6).map(([n])=>`${face(n,"mi")} ${esc(n)}`).join("　");
 $("new").innerHTML=W.slice(0,8).map(card).join("");
@@ -175,12 +180,7 @@ $("stores").innerHTML=STO.length?`<div class="sub">LINEストアで、全作品�
 $("qn").innerHTML=(pops.length?A("pop","nav_pop","🔥 人気"):"")+(recs.length?A("rec","nav_rec","⭐ おすすめ"):"")+A("newsec","nav_new","🆕 新着")+A("gsec","nav_search","🔎 作品を探す")+A("townsec","nav_town","🏘 街")+STO.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener" onclick="track('cta','nav_store_${esc(x.label)}')">🛒 ${esc(x.label)}</a>`).join("");
 if(!W.length)$("loadErr").innerHTML=`<div class="errbox"><b>作品のデータを読み込めませんでした。</b><div class="sub">通信が不安定かもしれません。しばらくしてから、ページを再読み込みしてください。</div>${STO.length?`<div class="cta">${STO.map(x=>`<a class="pri" href="${esc(x.url)}" target="_blank" rel="noopener">🛒 ${esc(x.label)} ↗</a>`).join("")}</div>`:""}</div>`;
 
-$("ft").innerHTML=`<div style="margin-bottom: 12px; line-height: 1.4;">
-    <span style="font-size: 17px; font-weight: bold; letter-spacing: 0.15em; text-transform: uppercase; color: #444; display: block;">Links</span>
-    <span style="font-size: 14px; color: #777; letter-spacing: 0.05em; display: block; margin-top: 2px;">他のクリエイターさんの作品を探す</span>
-  </div><a href="https://line-stamp-creators-search.shigi1988a.chatgpt.site/in?site=https%3A%2F%2Fkokuten5910.github.io%2Flinetown%2F" target="_blank" rel="noopener noreferrer">
-  <img src="images/banner.png" alt="LINEスタンプクリエイターサーチ" width="400">
-</a><br>最終更新 ${P.updated||""}${SI.footer?" ／ "+SI.footer:""}${AEN?" ／ アクセス解析（個人を特定しない閲覧・クリックの記録）を使用しています":""}`;
+$("ft").textContent=`最終更新 ${P.updated||""}${SI.footer?" ／ "+SI.footer:""}${AEN?" ／ アクセス解析（個人を特定しない閲覧・クリックの記録）を使用しています":""}`;
 drawF();track("page_view");
 if(typeof location!=="undefined"&&/[?&]debug/.test(location.search)){const b=document.createElement("div");b.style.cssText="position:fixed;left:8px;bottom:8px;z-index:99;background:#000c;color:#fff;font-size:12px;padding:8px 10px;border-radius:8px;max-width:80vw";document.body.appendChild(b);
 const why=()=>DNT?"ブラウザの「トラッキング拒否」がオンのため、記録しません":!(AN.goatcounter||AN.ga4||AN.clarity||AN.endpoint)?"site.js に記録先が入っていません":"記録は有効です";
